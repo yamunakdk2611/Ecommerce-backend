@@ -40,6 +40,8 @@ lerna-debug.log*
 
 # dotenv environment variable files
 .env
+.env.example
+
 .env.development.local
 .env.test.local
 .env.production.local
@@ -48,7 +50,11 @@ lerna-debug.log*
 # temp directory
 .temp
 .tmp
-
+node_modules/
+dist/
+.env
+.env.*
+!.env.example
 # Runtime data
 pids
 *.pid
@@ -61,5 +67,6 @@ report.[0-9]*.[0-9]*.[0-9]*.[0-9]*.json
 /src/generated/prisma
 
 # Local links to .agents/skills, created by the skills installer
-/.claude/skills
+/.claude
 /.windsurf/skills
+/.agents

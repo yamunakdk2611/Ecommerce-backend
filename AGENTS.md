@@ -10,10 +10,10 @@
 > **Backend:** NestJS + Node.js + TypeScript\
 > **Database:** PostgreSQL\
 > **ORM:** Prisma\
-> **API:** REST, versioned under `/api/v1`\
+> **API:** REST, versioned under `/api`\
 > **Architecture:** Modular Monolith
 
-------------------------------------------------------------------------
+---
 
 # 1. Mission and product boundaries
 
@@ -50,27 +50,27 @@ Do not put business rules in a frontend.
 5.  The code remains a modular monolith, not a collection of
     microservices.
 
-------------------------------------------------------------------------
+---
 
 # 2. Technology and current repository baseline
 
 ## Target technology
 
--   Node.js
--   NestJS
--   TypeScript
--   PostgreSQL
--   Prisma ORM
--   REST API
--   Swagger / OpenAPI
--   JWT access authentication
--   Refresh-token sessions
--   Argon2 or bcrypt for password hashing
--   `class-validator` and `class-transformer` for DTO validation
--   Passport/NestJS authentication integration where appropriate
--   Supertest for HTTP endpoint tests
--   Postman for manual API verification
--   Git for version control
+- Node.js
+- NestJS
+- TypeScript
+- PostgreSQL
+- Prisma ORM
+- REST API
+- Swagger / OpenAPI
+- JWT access authentication
+- Refresh-token sessions
+- Argon2 or bcrypt for password hashing
+- `class-validator` and `class-transformer` for DTO validation
+- Passport/NestJS authentication integration where appropriate
+- Supertest for HTTP endpoint tests
+- Postman for manual API verification
+- Git for version control
 
 ## Existing scaffold state
 
@@ -96,13 +96,12 @@ packages.
 ## Verify before changing
 
 Before installing, removing, or upgrading packages: 1. Inspect
-`package.json` and the lockfile. 2. Inspect the existing configuration.
-3. Explain why the change is needed. 4. Prefer the smallest compatible
+`package.json` and the lockfile. 2. Inspect the existing configuration. 3. Explain why the change is needed. 4. Prefer the smallest compatible
 change. 5. Do not use `--force` or `--legacy-peer-deps` as a routine
 workaround. 6. Never replace a working configuration merely because
 another setup is more familiar.
 
-------------------------------------------------------------------------
+---
 
 # 3. Non-negotiable agent behavior
 
@@ -126,16 +125,16 @@ was actually run and its result was observed.
 
 ## Protect existing work
 
--   Do not overwrite files without inspecting them.
--   Do not delete source files, migrations, data, or configuration
-    without explicit approval.
--   Do not reset, drop, truncate, or recreate a database unless the
-    owner explicitly approves the destructive operation.
--   Do not replace the root `AGENTS.md`; update it carefully when asked.
--   Do not create duplicate modules, services, DTOs, or utilities.
--   Do not create speculative abstractions or unnecessary files.
--   Do not modify unrelated modules to complete a focused task.
--   Do not add frontend code to this backend repository.
+- Do not overwrite files without inspecting them.
+- Do not delete source files, migrations, data, or configuration
+  without explicit approval.
+- Do not reset, drop, truncate, or recreate a database unless the
+  owner explicitly approves the destructive operation.
+- Do not replace the root `AGENTS.md`; update it carefully when asked.
+- Do not create duplicate modules, services, DTOs, or utilities.
+- Do not create speculative abstractions or unnecessary files.
+- Do not modify unrelated modules to complete a focused task.
+- Do not add frontend code to this backend repository.
 
 ## Explain changes clearly
 
@@ -154,7 +153,7 @@ file.
 Do not move to the next phase until the current phase is verified and
 approved.
 
-------------------------------------------------------------------------
+---
 
 # 4. Architecture rules
 
@@ -181,42 +180,42 @@ Keep module imports and exports explicit.
 
 ### Controller
 
--   Defines HTTP routes.
--   Reads route parameters, query parameters, request body, and
-    authenticated user context.
--   Calls the appropriate service.
--   Returns an appropriate result.
--   Does not contain complex business logic or direct database
-    workflows.
+- Defines HTTP routes.
+- Reads route parameters, query parameters, request body, and
+  authenticated user context.
+- Calls the appropriate service.
+- Returns an appropriate result.
+- Does not contain complex business logic or direct database
+  workflows.
 
 ### Service
 
--   Owns business rules and use cases.
--   Coordinates related operations.
--   Uses Prisma through the established database service.
--   Enforces ownership and state transitions.
--   Uses transactions for multi-record critical operations.
+- Owns business rules and use cases.
+- Coordinates related operations.
+- Uses Prisma through the established database service.
+- Enforces ownership and state transitions.
+- Uses transactions for multi-record critical operations.
 
 ### DTO
 
--   Defines and validates incoming request data.
--   Uses `class-validator` and `class-transformer` where configured.
--   Never trusts client-supplied role, owner ID, price, totals, payment
-    status, or inventory values.
+- Defines and validates incoming request data.
+- Uses `class-validator` and `class-transformer` where configured.
+- Never trusts client-supplied role, owner ID, price, totals, payment
+  status, or inventory values.
 
 ### Prisma/database layer
 
--   Owns database access.
--   Uses generated Prisma types.
--   Uses migrations for schema evolution.
--   Avoids unsafe raw SQL. If raw SQL is genuinely needed, parameterize
-    it and explain why.
+- Owns database access.
+- Uses generated Prisma types.
+- Uses migrations for schema evolution.
+- Avoids unsafe raw SQL. If raw SQL is genuinely needed, parameterize
+  it and explain why.
 
 ### Guards
 
--   Authenticate requests.
--   Enforce roles and route access.
--   Do not replace resource ownership checks inside business operations.
+- Authenticate requests.
+- Enforce roles and route access.
+- Do not replace resource ownership checks inside business operations.
 
 ### Decorators
 
@@ -234,7 +233,7 @@ Use a repository only when it improves isolation, reuse, or query
 complexity. Do not create a repository class for every trivial Prisma
 call automatically.
 
-------------------------------------------------------------------------
+---
 
 # 5. Suggested source structure
 
@@ -242,7 +241,7 @@ Keep the existing NestJS structure and evolve it toward this
 organization. Do not create all folders at once; add them as each phase
 requires them.
 
-``` text
+```text
 ecommerce-backend/
 ├── prisma/
 │   ├── schema.prisma
@@ -288,7 +287,7 @@ ecommerce-backend/
 
 A feature module may use this pattern where useful:
 
-``` text
+```text
 feature/
 ├── feature.module.ts
 ├── feature.controller.ts
@@ -302,14 +301,14 @@ feature/
 Do not force every feature into an identical folder structure if it adds
 empty or unnecessary directories.
 
-------------------------------------------------------------------------
+---
 
 # 6. Roles and authorization model
 
 The initial system has two registered-user roles:
 
--   `CUSTOMER`
--   `ADMIN`
+- `CUSTOMER`
+- `ADMIN`
 
 There is also a **Public Visitor**, who is not an authenticated role.
 
@@ -345,17 +344,17 @@ All admin endpoints require authentication and an ADMIN role.
 
 ## Authorization rules
 
--   Public registration always creates a CUSTOMER.
--   Never accept a role from a public registration DTO.
--   Do not expose a public endpoint that promotes a user to ADMIN.
--   Admin provisioning must be a controlled process (for example, a
-    protected seed/bootstrap process or an explicitly authorized admin
-    operation).
--   Check resource ownership in the service/query itself. A valid JWT
-    alone does not mean the user may access every record.
--   Return safe, non-sensitive user representations.
+- Public registration always creates a CUSTOMER.
+- Never accept a role from a public registration DTO.
+- Do not expose a public endpoint that promotes a user to ADMIN.
+- Admin provisioning must be a controlled process (for example, a
+  protected seed/bootstrap process or an explicitly authorized admin
+  operation).
+- Check resource ownership in the service/query itself. A valid JWT
+  alone does not mean the user may access every record.
+- Return safe, non-sensitive user representations.
 
-------------------------------------------------------------------------
+---
 
 # 7. Authentication and session requirements
 
@@ -379,55 +378,58 @@ owns user account/profile information.
 
 ## Security rules
 
--   Never store plaintext passwords.
--   Use Argon2 or bcrypt with a suitable work factor.
--   Never return password hashes.
--   Never store plaintext refresh tokens in the database.
--   Store a cryptographic hash of each refresh token.
--   Rotate refresh tokens on successful refresh.
--   Revoke or invalidate the previous refresh token during rotation.
--   Detect reuse of a rotated/revoked token and revoke the affected
-    session/token family where the design supports it.
--   Set token expiry explicitly.
--   Keep JWT secrets and other credentials in environment variables.
--   Do not log access tokens, refresh tokens, passwords, or password
-    hashes.
--   Use generic login errors where appropriate to reduce account
-    enumeration.
--   Rate-limit sensitive authentication endpoints.
--   Validate account status before issuing tokens.
--   Define whether sessions are per-device/session and document the
-    behavior.
+- Never store plaintext passwords.
+- Use Argon2 or bcrypt with a suitable work factor.
+- Never return password hashes.
+- Never store plaintext refresh tokens in the database.
+- Store a cryptographic hash of each refresh token.
+- Rotate refresh tokens on successful refresh.
+- Revoke or invalidate the previous refresh token during rotation.
+- Detect reuse of a rotated/revoked token and revoke the affected
+  session/token family where the design supports it.
+- Set token expiry explicitly.
+- Keep JWT secrets and other credentials in environment variables.
+- Do not log access tokens, refresh tokens, passwords, or password
+  hashes.
+- Use generic login errors where appropriate to reduce account
+  enumeration.
+- Rate-limit sensitive authentication endpoints.
+- Validate account status before issuing tokens.
+- Define whether sessions are per-device/session and document the
+  behavior.
 
 ## Initial authentication endpoint plan
 
-Use `/api/v1` as the global API prefix. Proposed routes:
+Use `/api` as the global API prefix. Proposed routes:
 
-  --------------------------------------------------------------------------------------------
-  Method            Route                            Access                  Purpose
-  ----------------- -------------------------------- ----------------------- -----------------
-  POST              `/api/v1/auth/register`          Public                  Register customer
+---
 
-  POST              `/api/v1/auth/login`             Public                  Authenticate
+Method Route Access Purpose
 
-  POST              `/api/v1/auth/refresh`           Refresh credential      Rotate session
-                                                                             token
+---
 
-  POST              `/api/v1/auth/logout`            Authenticated/session   Revoke current
-                                                                             session
+POST `/api/auth/register` Public Register customer
 
-  POST              `/api/v1/auth/logout-all`        Authenticated           Revoke all user
-                                                                             sessions, if
-                                                                             implemented
+POST `/api/auth/login` Public Authenticate
 
-  GET               `/api/v1/auth/me`                Authenticated           Return current
-                                                                             safe user profile
+POST `/api/auth/refresh` Refresh credential Rotate session
+token
 
-  PATCH             `/api/v1/users/me`               Authenticated           Update own
-                                                                             profile
+POST `/api/auth/logout` Authenticated/session Revoke current
+session
 
-  PATCH             `/api/v1/auth/change-password`   Authenticated           Change password
-  --------------------------------------------------------------------------------------------
+POST `/api/auth/logout-all` Authenticated Revoke all user
+sessions, if
+implemented
+
+GET `/api/auth/me` Authenticated Return current
+safe user profile
+
+PATCH `/api/users/me` Authenticated Update own
+profile
+
+PATCH `/api/auth/change-password` Authenticated Change password
+--------------------------------------------------------------------------------------------
 
 These are the planned routes, not a claim that they already exist.
 Confirm exact DTOs, response format, refresh-token transport, cookie
@@ -435,21 +437,21 @@ policy, and session semantics before implementation.
 
 ## Authentication acceptance checks
 
--   Valid customer can register and log in.
--   Duplicate email is rejected.
--   Invalid credentials are rejected.
--   Password is stored only as a hash.
--   Public registration cannot create ADMIN.
--   Missing/invalid/expired access token is rejected on protected
-    routes.
--   Customer cannot access admin routes.
--   Refresh rotates the token and invalidates the previous token.
--   Logout revokes the session.
--   Revoked refresh tokens cannot be reused.
--   `/auth/me` returns only safe user fields.
--   Automated tests cover success and failure cases.
+- Valid customer can register and log in.
+- Duplicate email is rejected.
+- Invalid credentials are rejected.
+- Password is stored only as a hash.
+- Public registration cannot create ADMIN.
+- Missing/invalid/expired access token is rejected on protected
+  routes.
+- Customer cannot access admin routes.
+- Refresh rotates the token and invalidates the previous token.
+- Logout revokes the session.
+- Revoked refresh tokens cannot be reused.
+- `/auth/me` returns only safe user fields.
+- Automated tests cover success and failure cases.
 
-------------------------------------------------------------------------
+---
 
 # 8. Database and Prisma rules
 
@@ -458,64 +460,64 @@ provides typed database access.
 
 ## General rules
 
--   Use Prisma schema models and enums consistently.
--   Use migrations for all schema changes.
--   Do not manually alter production schema outside the migration
-    process.
--   Use foreign keys and unique constraints for data integrity.
--   Add indexes for common lookup and relation columns where justified.
--   Use appropriate deletion behavior; preserve historical business
-    records.
--   Use `Decimal`/database numeric types for money, never floating-point
-    arithmetic for prices or totals.
--   Use timestamps consistently and document timezone handling.
--   Avoid storing large image binaries in PostgreSQL.
--   Store image URLs and relevant metadata; image bytes belong in
-    external object storage.
--   Never commit real database credentials.
+- Use Prisma schema models and enums consistently.
+- Use migrations for all schema changes.
+- Do not manually alter production schema outside the migration
+  process.
+- Use foreign keys and unique constraints for data integrity.
+- Add indexes for common lookup and relation columns where justified.
+- Use appropriate deletion behavior; preserve historical business
+  records.
+- Use `Decimal`/database numeric types for money, never floating-point
+  arithmetic for prices or totals.
+- Use timestamps consistently and document timezone handling.
+- Avoid storing large image binaries in PostgreSQL.
+- Store image URLs and relevant metadata; image bytes belong in
+  external object storage.
+- Never commit real database credentials.
 
 ## Initial domain entities
 
 The planned core tables/models are:
 
--   User
--   RefreshToken or Session
--   Category
--   Product
--   ProductVariant
--   ProductImage
--   Inventory
--   InventoryMovement
--   InventoryReservation
--   Cart
--   CartItem
--   Address
--   Order
--   OrderItem
--   Payment
--   Shipment
--   ShipmentEvent
--   Review
+- User
+- RefreshToken or Session
+- Category
+- Product
+- ProductVariant
+- ProductImage
+- Inventory
+- InventoryMovement
+- InventoryReservation
+- Cart
+- CartItem
+- Address
+- Order
+- OrderItem
+- Payment
+- Shipment
+- ShipmentEvent
+- Review
 
 Do not implement all models in one uncontrolled migration. Add models in
 logical, reviewed stages.
 
 ## Data integrity
 
--   User email must be unique.
--   Product slug should be unique.
--   Variant SKU must be unique.
--   Cart item must refer to a valid purchasable variant.
--   Inventory is tracked per variant.
--   Order items preserve product/variant name, SKU, quantity, and unit
-    price at purchase time.
--   Orders preserve a delivery-address snapshot.
--   Historical orders must not change when product names, prices, or
-    customer addresses later change.
--   Payment and shipment records must remain associated with their
-    order.
--   Do not hard-delete records that are required for financial or
-    operational history.
+- User email must be unique.
+- Product slug should be unique.
+- Variant SKU must be unique.
+- Cart item must refer to a valid purchasable variant.
+- Inventory is tracked per variant.
+- Order items preserve product/variant name, SKU, quantity, and unit
+  price at purchase time.
+- Orders preserve a delivery-address snapshot.
+- Historical orders must not change when product names, prices, or
+  customer addresses later change.
+- Payment and shipment records must remain associated with their
+  order.
+- Do not hard-delete records that are required for financial or
+  operational history.
 
 ## Database access
 
@@ -527,7 +529,7 @@ transaction isolation/locking/conditional updates based on the actual
 concurrency risk; do not assume a simple read-then-write is safe for
 stock.
 
-------------------------------------------------------------------------
+---
 
 # 9. Product catalog and category rules
 
@@ -559,14 +561,14 @@ frontend.
 
 ## Product images
 
--   Store image files in external object storage.
--   Store URL and metadata in PostgreSQL.
--   Do not store large image binaries in the database.
--   Validate image type, size, and ownership/association.
--   Do not invent an image-hosting provider or credentials; ask the
-    owner which storage provider is selected if needed.
+- Store image files in external object storage.
+- Store URL and metadata in PostgreSQL.
+- Do not store large image binaries in the database.
+- Validate image type, size, and ownership/association.
+- Do not invent an image-hosting provider or credentials; ask the
+  owner which storage provider is selected if needed.
 
-------------------------------------------------------------------------
+---
 
 # 10. Variants and inventory rules
 
@@ -610,7 +612,7 @@ confirmed/deducted, when released, and what happens when an order is
 cancelled or expires. Do not invent an expiry policy without recording
 and confirming the chosen business rule.
 
-------------------------------------------------------------------------
+---
 
 # 11. Cart and address rules
 
@@ -641,7 +643,7 @@ When creating an order, copy the selected delivery details into an
 immutable order-address snapshot. Later edits to the saved address must
 not change an existing order.
 
-------------------------------------------------------------------------
+---
 
 # 12. Orders and checkout rules
 
@@ -684,12 +686,12 @@ Do not assume disabling a frontend button prevents duplicate requests.
 
 Initial order statuses:
 
--   `PENDING`
--   `CONFIRMED`
--   `PROCESSING`
--   `SHIPPED`
--   `DELIVERED`
--   `CANCELLED`
+- `PENDING`
+- `CONFIRMED`
+- `PROCESSING`
+- `SHIPPED`
+- `DELIVERED`
+- `CANCELLED`
 
 Validate every transition against an explicit transition policy. Do not
 allow arbitrary status assignment.
@@ -707,7 +709,7 @@ allowed. Admins can view/manage orders according to their role.
 Never calculate historical order display using current product prices or
 current product names. Use order-item snapshots.
 
-------------------------------------------------------------------------
+---
 
 # 13. Payments and shipping rules
 
@@ -720,10 +722,10 @@ unless explicitly approved for a later phase.
 
 ## Payment statuses
 
--   `PENDING`
--   `SUCCESS`
--   `FAILED`
--   `REFUNDED`
+- `PENDING`
+- `SUCCESS`
+- `FAILED`
+- `REFUNDED`
 
 Keep payment state separate from order state and shipment state.
 
@@ -740,11 +742,11 @@ payment credentials.
 
 ## Shipment statuses
 
--   `PENDING`
--   `SHIPPED`
--   `IN_TRANSIT`
--   `DELIVERED`
--   `RETURNED`
+- `PENDING`
+- `SHIPPED`
+- `IN_TRANSIT`
+- `DELIVERED`
+- `RETURNED`
 
 Keep shipment status separate from order and payment statuses.
 
@@ -752,7 +754,7 @@ Support shipment records, tracking information, status updates, and
 shipment event history. Validate status transitions and record who/what
 caused each change.
 
-------------------------------------------------------------------------
+---
 
 # 14. Reviews
 
@@ -766,7 +768,7 @@ variant. - Validate rating and text. - Enforce ownership for
 editing/deleting. - Do not trust a client-provided `verifiedPurchase`
 flag.
 
-------------------------------------------------------------------------
+---
 
 # 15. API standards
 
@@ -774,7 +776,7 @@ flag.
 
 Use global prefix:
 
-`/api/v1`
+`/api`
 
 Configure it centrally in `main.ts`, avoiding repeated hard-coded
 prefixes in every controller.
@@ -791,11 +793,11 @@ compatibility.
 
 ## Validation
 
--   Configure a global validation pipe deliberately.
--   Reject unexpected fields where appropriate.
--   Transform inputs only when intended.
--   Validate path/query/body values.
--   Use DTOs rather than accepting arbitrary objects.
+- Configure a global validation pipe deliberately.
+- Reject unexpected fields where appropriate.
+- Transform inputs only when intended.
+- Validate path/query/body values.
+- Use DTOs rather than accepting arbitrary objects.
 
 ## Pagination
 
@@ -809,39 +811,39 @@ Response codes. - Request and response examples where useful.
 
 Keep Swagger descriptions aligned with actual behavior.
 
-------------------------------------------------------------------------
+---
 
 # 16. Security checklist
 
 Security must be considered in every module, not added only at the end.
 
--   Hash passwords.
--   Hash refresh tokens at rest.
--   Keep secrets in environment variables.
--   Validate environment variables at startup.
--   Do not commit `.env`.
--   Maintain `.env.example` with placeholders only.
--   Use authentication guards on protected routes.
--   Use role guards for admin routes.
--   Enforce customer ownership in service queries.
--   Validate all input.
--   Avoid mass assignment.
--   Never accept role/status/price/total/stock fields from untrusted
-    clients unless the specific admin operation explicitly permits them.
--   Rate-limit login, registration, refresh, and other sensitive
-    endpoints.
--   Avoid leaking stack traces or internal database errors to clients.
--   Do not log credentials or tokens.
--   Configure CORS for explicitly approved frontend origins; do not use
-    unrestricted origins in production.
--   Use secure cookie settings if refresh tokens are transported in
-    cookies.
--   Consider CSRF protections when cookie-based authentication is used.
--   Use safe Prisma queries and parameterized raw SQL only when
-    necessary.
--   Preserve audit/history for critical business actions.
+- Hash passwords.
+- Hash refresh tokens at rest.
+- Keep secrets in environment variables.
+- Validate environment variables at startup.
+- Do not commit `.env`.
+- Maintain `.env.example` with placeholders only.
+- Use authentication guards on protected routes.
+- Use role guards for admin routes.
+- Enforce customer ownership in service queries.
+- Validate all input.
+- Avoid mass assignment.
+- Never accept role/status/price/total/stock fields from untrusted
+  clients unless the specific admin operation explicitly permits them.
+- Rate-limit login, registration, refresh, and other sensitive
+  endpoints.
+- Avoid leaking stack traces or internal database errors to clients.
+- Do not log credentials or tokens.
+- Configure CORS for explicitly approved frontend origins; do not use
+  unrestricted origins in production.
+- Use secure cookie settings if refresh tokens are transported in
+  cookies.
+- Consider CSRF protections when cookie-based authentication is used.
+- Use safe Prisma queries and parameterized raw SQL only when
+  necessary.
+- Preserve audit/history for critical business actions.
 
-------------------------------------------------------------------------
+---
 
 # 17. Testing and quality gates
 
@@ -887,7 +889,7 @@ Lint/format checks when configured.
 Report failures honestly. Do not hide failing tests or weaken tests just
 to get a green result.
 
-------------------------------------------------------------------------
+---
 
 # 18. Development roadmap and required order
 
@@ -896,51 +898,51 @@ prematurely.
 
 ## Phase 0 --- Existing NestJS foundation
 
--   Inspect the generated files.
--   Understand `main.ts`, `app.module.ts`, controller, and service.
--   Confirm the server starts.
--   Confirm the root endpoint responds.
--   Preserve existing ESM and Vitest setup.
+- Inspect the generated files.
+- Understand `main.ts`, `app.module.ts`, controller, and service.
+- Confirm the server starts.
+- Confirm the root endpoint responds.
+- Preserve existing ESM and Vitest setup.
 
 **Exit gate:** server starts and baseline endpoint works.
 
 ## Phase 1 --- Project configuration and PostgreSQL
 
--   Decide/confirm local PostgreSQL installation and database
-    credentials.
--   Create the development database.
--   Add environment configuration.
--   Create `.env.example`.
--   Ensure `.env` is ignored by Git.
--   Validate required environment variables.
--   Test database connectivity.
+- Decide/confirm local PostgreSQL installation and database
+  credentials.
+- Create the development database.
+- Add environment configuration.
+- Create `.env.example`.
+- Ensure `.env` is ignored by Git.
+- Validate required environment variables.
+- Test database connectivity.
 
 **Exit gate:** application can connect to the intended PostgreSQL
 database without exposing credentials.
 
 ## Phase 2 --- Prisma foundation
 
--   Install a Prisma version compatible with the current
-    Node/Nest/TypeScript setup.
--   Initialize Prisma.
--   Configure the PostgreSQL datasource according to the installed
-    Prisma version.
--   Create a shared Prisma service and module.
--   Connect/disconnect safely with application lifecycle.
--   Create the first migration only after schema review.
--   Verify migration status and database access.
+- Install a Prisma version compatible with the current
+  Node/Nest/TypeScript setup.
+- Initialize Prisma.
+- Configure the PostgreSQL datasource according to the installed
+  Prisma version.
+- Create a shared Prisma service and module.
+- Connect/disconnect safely with application lifecycle.
+- Create the first migration only after schema review.
+- Verify migration status and database access.
 
 **Exit gate:** Prisma can query the development database and migrations
 are reproducible.
 
 ## Phase 3 --- Initial user and session data model
 
--   Design User, Role, account status, and refresh-token/session models.
--   Review fields, relations, uniqueness, indexes, and deletion
-    behavior.
--   Create migration.
--   Add safe seed/bootstrap approach for the first ADMIN.
--   Never create an open public admin-registration route.
+- Design User, Role, account status, and refresh-token/session models.
+- Review fields, relations, uniqueness, indexes, and deletion
+  behavior.
+- Create migration.
+- Add safe seed/bootstrap approach for the first ADMIN.
+- Never create an open public admin-registration route.
 
 **Exit gate:** schema and migrations are reviewed and verified.
 
@@ -958,87 +960,87 @@ Postman verification.
 
 ## Phase 5 --- User management
 
--   Customer profile.
--   Profile update.
--   Account status.
--   Admin customer listing/detail and permitted management.
+- Customer profile.
+- Profile update.
+- Account status.
+- Admin customer listing/detail and permitted management.
 
 ## Phase 6 --- Categories and products
 
--   Category CRUD/archive.
--   Product CRUD/archive.
--   Publish/unpublish.
--   Product images metadata.
--   Public catalog listing/detail/search/filter/pagination.
+- Category CRUD/archive.
+- Product CRUD/archive.
+- Publish/unpublish.
+- Product images metadata.
+- Public catalog listing/detail/search/filter/pagination.
 
 ## Phase 7 --- Variants and inventory
 
--   Variant/SKU management.
--   Inventory initialization and adjustment.
--   Movement history.
--   Atomic reservations and releases.
--   Overselling tests.
+- Variant/SKU management.
+- Inventory initialization and adjustment.
+- Movement history.
+- Atomic reservations and releases.
+- Overselling tests.
 
 ## Phase 8 --- Customer addresses and cart
 
--   Address CRUD/default address.
--   Cart retrieval and item operations.
--   Server-side cart calculations.
+- Address CRUD/default address.
+- Cart retrieval and item operations.
+- Server-side cart calculations.
 
 ## Phase 9 --- Checkout and orders
 
--   Checkout validation.
--   Idempotency.
--   Atomic stock reservation.
--   Order and order-item snapshots.
--   Customer order history/detail.
--   Cancellation rules and transitions.
+- Checkout validation.
+- Idempotency.
+- Atomic stock reservation.
+- Order and order-item snapshots.
+- Customer order history/detail.
+- Cancellation rules and transitions.
 
 ## Phase 10 --- Payments
 
--   COD payment record.
--   Authorized payment-state updates.
--   Payment history.
--   Gateway integration only in a separately approved future phase.
+- COD payment record.
+- Authorized payment-state updates.
+- Payment history.
+- Gateway integration only in a separately approved future phase.
 
 ## Phase 11 --- Admin order management and shipping
 
--   Admin order listing/detail.
--   Validated order transitions.
--   Shipment creation.
--   Tracking and shipment events.
--   Delivery confirmation.
+- Admin order listing/detail.
+- Validated order transitions.
+- Shipment creation.
+- Tracking and shipment events.
+- Delivery confirmation.
 
 ## Phase 12 --- Reviews
 
--   Purchase eligibility.
--   Review create/update/delete.
--   Ownership and duplicate rules.
+- Purchase eligibility.
+- Review create/update/delete.
+- Ownership and duplicate rules.
 
 ## Phase 13 --- Final hardening and deployment
 
--   Full tests.
--   Security review.
--   Logging and monitoring.
--   Swagger review.
--   Production environment validation.
--   Database backup/migration plan.
--   Deployment documentation.
+- Full tests.
+- Security review.
+- Logging and monitoring.
+- Swagger review.
+- Production environment validation.
+- Database backup/migration plan.
+- Deployment documentation.
 
-------------------------------------------------------------------------
+---
 
 # 19. Current task instruction
 
 At the time this file was prepared:
 
--   NestJS scaffold exists.
--   Dependencies installed successfully.
--   `npm run start:dev` starts successfully.
--   The root GET route is mapped.
--   ESM is selected.
--   Vitest is the generated test runner.
--   PostgreSQL and Prisma have not yet been confirmed as configured.
--   Authentication has not yet been implemented.
+- NestJS scaffold exists.
+- Dependencies installed successfully.
+- `npm run start:dev` starts successfully.
+- The root GET route is mapped.
+- ESM is selected.
+- Vitest is the generated test runner.
+- PostgreSQL and Prisma have not yet been confirmed as configured.
+- Authentication has not yet been implemented.
 
 **The next task is Phase 1: PostgreSQL and environment configuration,
 followed by Phase 2: Prisma foundation.**
@@ -1051,7 +1053,7 @@ The agent must first inspect the actual repository and ask the owner for
 any missing environment/setup decision. Do not assume PostgreSQL is
 installed or invent credentials.
 
-------------------------------------------------------------------------
+---
 
 # 20. Definition of done for every phase
 

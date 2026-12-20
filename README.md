@@ -42,16 +42,13 @@ Requires Node.js 22.12 or newer and PostgreSQL.
    \password ecommerce_app
 
    CREATE DATABASE ecommerce_db;
-   CREATE DATABASE ecommerce_test;
-   GRANT CONNECT, CREATE, TEMPORARY ON DATABASE ecommerce_db, ecommerce_test TO ecommerce_app;
+   GRANT CONNECT, CREATE, TEMPORARY ON DATABASE ecommerce_db TO ecommerce_app;
 
    \connect ecommerce_db
    GRANT USAGE, CREATE ON SCHEMA public TO ecommerce_app;
-   \connect ecommerce_test
-   GRANT USAGE, CREATE ON SCHEMA public TO ecommerce_app;
    ```
 
-3. Copy `.env.example` to `.env` and fill in `DATABASE_URL` and `TEST_DATABASE_URL`. Never commit `.env`.
+3. Copy `.env.example` to `.env` and fill in `DATABASE_URL`, `JWT_SECRET` and `ADMIN_SETUP_KEY`. Never commit `.env`.
 
 4. Generate Prisma Client:
 
@@ -65,8 +62,7 @@ Requires Node.js 22.12 or newer and PostgreSQL.
 
    ```bash
    npm run build
-   npm test
-   npm run test:e2e
+   npm run lint
    ```
 
 ## Compile and run the project
@@ -80,19 +76,6 @@ $ npm run start:dev
 
 # production mode
 $ npm run start:prod
-```
-
-## Run tests
-
-```bash
-# unit tests
-$ npm run test
-
-# e2e tests (use TEST_DATABASE_URL, so PostgreSQL must be running)
-$ npm run test:e2e
-
-# test coverage
-$ npm run test:cov
 ```
 
 ## Deployment
