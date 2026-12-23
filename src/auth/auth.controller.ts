@@ -10,7 +10,7 @@ import {
 } from '@nestjs/common';
 
 import { ResponseMessage } from '../response.js';
-import { AuthService } from './auth.service.js';
+import { AuthService, toUserResponse } from './auth.service.js';
 import { AdminSetupDto, LoginDto, RegisterDto } from './dto/auth.dto.js';
 import {
   JwtAuthGuard,
@@ -44,6 +44,6 @@ export class AuthController {
   @UseGuards(JwtAuthGuard)
   @ResponseMessage('Current user retrieved successfully')
   me(@Req() request: AuthenticatedRequest) {
-    return request.user;
+    return toUserResponse(request.user);
   }
 }

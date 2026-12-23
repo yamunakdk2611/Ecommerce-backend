@@ -78,6 +78,58 @@ $ npm run start:dev
 $ npm run start:prod
 ```
 
+## Authentication, products, and checkout API
+
+All routes use the `/api` prefix and return
+`{ "success": boolean, "statusCode": number, "message": string, "data": ... }`.
+Send access tokens as `Authorization: Bearer <accessToken>`.
+
+### Authentication
+
+- `POST /api/auth/register` accepts `fullName`, `email`, `phone`, and
+  `password`; it always creates a `CUSTOMER`.
+- `POST /api/auth/admin-setup` accepts those fields plus `setupKey`. It
+  creates the first `ADMIN` only when `setupKey` matches `ADMIN_SETUP_KEY`.
+- `POST /api/auth/login` accepts `email` and `password`, and returns
+  `accessToken`, `tokenType`, and safe user data.
+- `GET /api/auth/me` returns the authenticated user's safe profile.
+
+### Products
+
+- Every product endpoint requires a bearer token; without one, or with an
+  invalid or expired one, the response is `401`.
+- `GET /api/products` and `GET /api/products/:id` allow both ADMIN and
+  CUSTOMER. ADMIN sees all products, including archived ones; CUSTOMER sees
+  active products only.
+- `POST /api/products`, `PATCH /api/products/:id`, and
+  `DELETE /api/products/:id` require an ADMIN bearer token. `DELETE` removes the
+  product permanently. A product that is part of an existing order cannot be
+  deleted (`409 Conflict`), so order history stays intact; deactivate it with
+  `PATCH { "isActive": false }` instead.
+- Product create/update data uses `name`, `description` (optional), `price`
+  (decimal string), `stock` (non-negative integer), and for updates `isActive`.
+
+### Customer checkout
+
+`POST /api/orders/checkout` requires a CUSTOMER bearer token. Send an
+`idempotencyKey` (UUID v4) and one or more `items` containing `productId` and
+positive integer `quantity`. The server reads current product prices, reduces
+stock atomically, records immutable item/price snapshots, and creates a COD
+payment with `PENDING` status in one database transaction. Repeating the same
+key and request returns the original order; reusing the key with a different
+request returns `409 Conflict`.
+
+To run the new schema migration against a dedicated development/test database:
+
+```bash
+npx prisma migrate deploy
+npm run start:dev
+```
+
+Do not run the migration against a production database as part of local
+verification. Use a disposable database and test ADMIN credentials for the
+ADMIN-only routes.
+
 ## Deployment
 
 When you're ready to deploy your NestJS application to production, there are some key steps you can take to ensure it runs as efficiently as possible. Check out the [deployment documentation](https://docs.nestjs.com/deployment) for more information.

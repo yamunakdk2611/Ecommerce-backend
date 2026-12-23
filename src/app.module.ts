@@ -2,6 +2,9 @@ import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 
 import { AuthModule } from './auth/auth.module.js';
+import { CategoriesModule } from './categories/categories.module.js';
+import { OrdersModule } from './orders/orders.module.js';
+import { ProductsModule } from './products/products.module.js';
 
 /** Stops startup on bad settings. Messages never include the values. */
 function validateEnv(env: Record<string, unknown>): Record<string, unknown> {
@@ -42,6 +45,9 @@ function isPostgresUrl(value: unknown): boolean {
   imports: [
     ConfigModule.forRoot({ isGlobal: true, validate: validateEnv }),
     AuthModule,
+    CategoriesModule,
+    ProductsModule,
+    OrdersModule,
   ],
 })
 export class AppModule {}

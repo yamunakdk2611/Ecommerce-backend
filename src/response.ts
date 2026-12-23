@@ -13,12 +13,52 @@ import { Reflector } from '@nestjs/core';
 import type { Response } from 'express';
 import { map, Observable } from 'rxjs';
 
-/** Every response body: { success, statusCode, message, data }. */
+/**
+ * Every response body: { success, statusCode, message, data }.
+ * Paginated lists also carry `pagination`.
+ */
 interface ApiResponse {
   success: boolean;
   statusCode: number;
   message: string | string[];
   data: unknown;
+  pagination?: PaginationMeta;
+}
+
+export interface PaginationMeta {
+  current_page: number;
+  per_page: number;
+  total: number;
+  last_page: number;
+  /** Position of the first item on this page; null when the page is empty. */
+  from: number | null;
+  /** Position of the last item on this page; null when the page is empty. */
+  to: number | null;
+}
+
+/**
+ * Return this from a service to send a paginated list: the interceptor puts
+ * `items` in `data` and adds `pagination` next to it.
+ */
+export class Paginated<T> {
+  readonly pagination: PaginationMeta;
+
+  constructor(
+    readonly items: T[],
+    total: number,
+    page: number,
+    perPage: number,
+  ) {
+    const from = items.length > 0 ? (page - 1) * perPage + 1 : null;
+    this.pagination = {
+      current_page: page,
+      per_page: perPage,
+      total,
+      last_page: Math.max(1, Math.ceil(total / perPage)),
+      from,
+      to: from === null ? null : from + items.length - 1,
+    };
+  }
 }
 
 /** Sets the `message` of a route's successful response. */
@@ -38,12 +78,16 @@ export class ResponseInterceptor implements NestInterceptor {
     const response = context.switchToHttp().getResponse<Response>();
 
     return next.handle().pipe(
-      map((data: unknown) => ({
-        success: true,
-        statusCode: response.statusCode,
-        message,
-        data: data ?? null,
-      })),
+      map((data: unknown): ApiResponse => {
+        const body = {
+          success: true,
+          statusCode: response.statusCode,
+          message,
+        };
+        return data instanceof Paginated
+          ? { ...body, data: data.items, pagination: data.pagination }
+          : { ...body, data: data ?? null };
+      }),
     );
   }
 }

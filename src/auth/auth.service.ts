@@ -14,9 +14,9 @@ import { Prisma, Role, UserStatus } from '../generated/prisma/client.js';
 import { AdminSetupDto, LoginDto, RegisterDto } from './dto/auth.dto.js';
 
 const BCRYPT_ROUNDS = 12;
-const ADMIN_EXISTS_MESSAGE = 'Admin setup has already been completed';
+const ADMIN_EXISTS_MESSAGE = 'Admin setup has already been completed.';
 
-/** The user fields that are safe to return to a client: never passwordHash. */
+/** User fields safe to return to the client. Never expose passwordHash. */
 export const safeUserSelect = {
   id: true,
   email: true,
@@ -27,11 +27,26 @@ export const safeUserSelect = {
   createdAt: true,
 } satisfies Prisma.UserSelect;
 
-export type SafeUser = Prisma.UserGetPayload<{ select: typeof safeUserSelect }>;
+export type SafeUser = Prisma.UserGetPayload<{
+  select: typeof safeUserSelect;
+}>;
+
+/** A user as sent to the client: the BIGINT id becomes a string. */
+export type UserResponse = Omit<SafeUser, 'id'> & { id: string };
+
+/** Profile fields of a new account (from registration or admin setup). */
+type NewUser = Pick<Prisma.UserCreateInput, 'fullName' | 'email' | 'phone'>;
+
+/**
+ * Prisma returns BIGINT ids as JS bigint, which JSON.stringify cannot handle,
+ * and big numbers lose precision in JavaScript clients. So ids go out as strings.
+ */
+export function toUserResponse(user: SafeUser): UserResponse {
+  return { ...user, id: String(user.id) };
+}
 
 @Injectable()
 export class AuthService {
-  // Read at startup, so the app does not start without it.
   private readonly adminSetupKey: string;
 
   constructor(
@@ -43,38 +58,47 @@ export class AuthService {
   }
 
   /** Public registration always creates a CUSTOMER. */
-  async register(dto: RegisterDto): Promise<SafeUser> {
+  async register(dto: RegisterDto): Promise<UserResponse> {
     const passwordHash = await bcrypt.hash(dto.password, BCRYPT_ROUNDS);
-    return this.createUser(this.prisma, dto, passwordHash, Role.CUSTOMER);
+
+    // The role is fixed here: RegisterDto has no role field, and the global
+    // ValidationPipe rejects unknown fields such as "role".
+    const user = await this.createUser(
+      this.prisma,
+      { fullName: dto.name, email: dto.email, phone: dto.phone },
+      passwordHash,
+      Role.CUSTOMER,
+    );
+    return toUserResponse(user);
   }
 
-  /**
-   * Creates the first ADMIN. Works only with the correct setup key and only
-   * while no ADMIN exists. The check and the insert run in one SERIALIZABLE
-   * transaction: if two requests run at the same time, PostgreSQL lets one
-   * commit and aborts the other (P2034), which is reported as already done.
-   */
-  async adminSetup(dto: AdminSetupDto): Promise<SafeUser> {
+  /** Creates the first ADMIN using the configured setup key. */
+  async adminSetup(dto: AdminSetupDto): Promise<UserResponse> {
     if (!this.isValidSetupKey(dto.setupKey)) {
-      throw new ForbiddenException('Invalid setup key');
+      throw new ForbiddenException('Invalid admin setup key');
     }
 
     const passwordHash = await bcrypt.hash(dto.password, BCRYPT_ROUNDS);
 
     try {
-      return await this.prisma.$transaction(
+      const admin = await this.prisma.$transaction(
         async (tx) => {
           const admin = await tx.user.findFirst({
             where: { role: Role.ADMIN },
             select: { id: true },
           });
+
           if (admin) {
             throw new ForbiddenException(ADMIN_EXISTS_MESSAGE);
           }
+
           return this.createUser(tx, dto, passwordHash, Role.ADMIN);
         },
-        { isolationLevel: Prisma.TransactionIsolationLevel.Serializable },
+        {
+          isolationLevel: Prisma.TransactionIsolationLevel.Serializable,
+        },
       );
+      return toUserResponse(admin);
     } catch (error) {
       if (
         error instanceof Prisma.PrismaClientKnownRequestError &&
@@ -82,15 +106,19 @@ export class AuthService {
       ) {
         throw new ForbiddenException(ADMIN_EXISTS_MESSAGE);
       }
+
       throw error;
     }
   }
 
-  /** Same endpoint and response for CUSTOMER and ADMIN. */
+  /** Login for both CUSTOMER and ADMIN. */
   async login(dto: LoginDto) {
     const user = await this.prisma.user.findUnique({
       where: { email: dto.email },
-      select: { ...safeUserSelect, passwordHash: true },
+      select: {
+        ...safeUserSelect,
+        passwordHash: true,
+      },
     });
 
     if (!user || !(await bcrypt.compare(dto.password, user.passwordHash))) {
@@ -98,33 +126,56 @@ export class AuthService {
     }
 
     if (user.status !== UserStatus.ACTIVE) {
-      throw new ForbiddenException('This account is deactivated');
+      throw new ForbiddenException(
+        'Your account is deactivated. Please contact support.',
+      );
     }
 
-    const { passwordHash: _passwordHash, ...safeUser } = user;
+    // status is checked above but not returned; passwordHash is never returned.
+    const {
+      id: userId,
+      passwordHash: _passwordHash,
+      status: _status,
+      ...rest
+    } = user;
+    const id = String(userId);
 
+    // role is informational for clients; guards always re-read it from the DB.
     return {
-      accessToken: await this.jwtService.signAsync({ sub: user.id }),
+      accessToken: await this.jwtService.signAsync({
+        sub: id,
+        role: rest.role,
+      }),
       tokenType: 'Bearer',
-      user: safeUser,
+      user: { id, ...rest },
     };
   }
 
+  /** Creates a user with the requested role. */
   private async createUser(
-    db: Prisma.TransactionClient,
-    dto: RegisterDto,
+    db: Prisma.TransactionClient | PrismaService,
+    dto: NewUser,
     passwordHash: string,
     role: Role,
   ): Promise<SafeUser> {
     const existing = await db.user.findFirst({
-      where: { OR: [{ email: dto.email }, { phone: dto.phone }] },
-      select: { email: true },
+      where: {
+        OR: [
+          { email: dto.email },
+          ...(dto.phone ? [{ phone: dto.phone }] : []),
+        ],
+      },
+      select: {
+        email: true,
+        phone: true,
+      },
     });
+
     if (existing) {
       throw new ConflictException(
         existing.email === dto.email
-          ? 'Email already exists'
-          : 'Phone number already exists',
+          ? 'Email is already registered.'
+          : 'Phone number is already registered.',
       );
     }
 
@@ -140,21 +191,24 @@ export class AuthService {
         select: safeUserSelect,
       });
     } catch (error) {
-      // Another request registered the same email or phone just now.
       if (
         error instanceof Prisma.PrismaClientKnownRequestError &&
         error.code === 'P2002'
       ) {
-        throw new ConflictException('Email or phone number already exists');
+        throw new ConflictException(
+          'Email or phone number is already registered.',
+        );
       }
+
       throw error;
     }
   }
 
-  /** Constant-time comparison, so response timing does not leak the key. */
+  /** Constant-time comparison of the admin setup key. */
   private isValidSetupKey(key: string): boolean {
     const sha256 = (value: string) =>
       createHash('sha256').update(value).digest();
+
     return timingSafeEqual(sha256(key), sha256(this.adminSetupKey));
   }
 }

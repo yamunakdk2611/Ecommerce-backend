@@ -13,6 +13,8 @@ import { Role, UserStatus } from '../../generated/prisma/client.js';
 import { PrismaService } from '../../prisma.service.js';
 import { safeUserSelect, type SafeUser } from '../auth.service.js';
 
+const MAX_BIGINT_ID = 9223372036854775807n;
+
 export type AuthenticatedRequest = Request & { user: SafeUser };
 
 /**
@@ -49,8 +51,21 @@ export class JwtAuthGuard implements CanActivate {
       throw new UnauthorizedException('Invalid access token');
     }
 
+    // sub is the user's BIGINT id as a string. Tokens issued before the switch
+    // from UUIDs carry a UUID here and are rejected.
+    if (
+      typeof payload.sub !== 'string' ||
+      !/^[1-9]\d{0,18}$/.test(payload.sub)
+    ) {
+      throw new UnauthorizedException('Invalid access token');
+    }
+    const userId = BigInt(payload.sub);
+    if (userId > MAX_BIGINT_ID) {
+      throw new UnauthorizedException('Invalid access token');
+    }
+
     const user = await this.prisma.user.findUnique({
-      where: { id: payload.sub },
+      where: { id: userId },
       select: safeUserSelect,
     });
     if (!user || user.status !== UserStatus.ACTIVE) {
